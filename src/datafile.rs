@@ -5,7 +5,6 @@ use std::path::Path;
 use crate::headers::{find_file_extension_footer, find_file_extension_header};
 use crate::log::{LogType, log_printf};
 
-
 fn parse_dat_offsets(buffer: &[u8]) -> Option<Vec<usize>> {
     if buffer.len() < 0x8 {
         return None;
@@ -314,7 +313,11 @@ pub fn rebuild_dat_from_dir(dir_path: &Path) -> Result<Vec<u8>, String> {
     output.resize(header_size as usize, 0);
 
     let align_padding = (0x10 - (header_size % 0x10)) % 0x10;
-    let extra_block = if header_size.is_multiple_of(0x10) { 0x10 } else { 0 };
+    let extra_block = if header_size.is_multiple_of(0x10) {
+        0x10
+    } else {
+        0
+    };
     let data_start = header_size + align_padding + 0x10 + extra_block;
     output.resize(data_start as usize, 0);
 

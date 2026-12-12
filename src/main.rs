@@ -95,7 +95,11 @@ enum Command {
         in_dir: String,
 
         /// Game switches and flags, e.g. -0 -log -forcecompressed
-        #[arg(value_name = "FLAG", trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(
+            value_name = "FLAG",
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         extras: Vec<String>,
     },
 
@@ -119,7 +123,11 @@ enum Command {
         out_dir: String,
 
         /// Game switches and flags, e.g. -0 -log -expanddat
-        #[arg(value_name = "FLAG", trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(
+            value_name = "FLAG",
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         extras: Vec<String>,
     },
 
@@ -139,7 +147,11 @@ enum Command {
         out_dir: String,
 
         /// Game switches and flags, e.g. -0 -log -expanddat
-        #[arg(value_name = "FLAG", trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(
+            value_name = "FLAG",
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         extras: Vec<String>,
     },
 
@@ -172,7 +184,11 @@ enum Command {
         ext: Option<String>,
 
         /// Game switches and flags, e.g. -0 -log -expanddat
-        #[arg(value_name = "FLAG", trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(
+            value_name = "FLAG",
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         extras: Vec<String>,
     },
 
@@ -193,7 +209,11 @@ enum Command {
         out_file: String,
 
         /// Game switches and flags, e.g. -0 -log
-        #[arg(value_name = "FLAG", trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(
+            value_name = "FLAG",
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         extras: Vec<String>,
     },
     /// Append a file to the end of BUILD.DAT as a new TOC entry

@@ -492,6 +492,7 @@ pub fn rebuild_gut_archive(
         files.push(re);
     }
 
+    let dat_len = dat_file.seek(SeekFrom::End(0)).map_err(|e| e.to_string())?;
     let _ = dat_file.seek(SeekFrom::Start(0));
 
     for entry in dir.flatten() {
@@ -565,6 +566,9 @@ pub fn rebuild_gut_archive(
     let mut additional_offset: u32 = 0;
 
     for (file_index, entry) in files.iter_mut().enumerate() {
+        if file_index > 0 && entry.toc_entry.start_offset == 0 {
+            continue;
+        }
         if !entry.importing {
             if !entry.skip {
                 // move other files from old dat to new dat with added offset
@@ -588,6 +592,8 @@ pub fn rebuild_gut_archive(
                     entry.toc_entry.end_offset as u64 * 0x800
                 } as usize;
 
+                let actual_length = actual_length.min(dat_len.saturating_sub(old_off) as usize);
+
                 let mut file_data = vec![0u8; actual_length];
                 xread(&mut dat_file, &mut file_data, false).map_err(|e| e.to_string())?;
                 xwrite(&mut new_dat, &file_data).map_err(|e| e.to_string())?;
@@ -595,8 +601,7 @@ pub fn rebuild_gut_archive(
                 if additional_offset > 0 {
                     if game_id == GameId::ITC {
                         let start = swap_uint32(entry.toc_entry.start_offset);
-                        entry.toc_entry.start_offset =
-                            swap_uint32(start + additional_offset);
+                        entry.toc_entry.start_offset = swap_uint32(start + additional_offset);
                     } else {
                         entry.toc_entry.start_offset += additional_offset;
                     }
@@ -607,9 +612,7 @@ pub fn rebuild_gut_archive(
 
         // process imported files
         let (actual_offset, new_toc_offset) = if game_id == GameId::ITC {
-            let ao = (swap_uint32(entry.toc_entry.start_offset) + additional_offset)
-                as u64
-                * 0x800;
+            let ao = (swap_uint32(entry.toc_entry.start_offset) + additional_offset) as u64 * 0x800;
             let no = swap_uint32(entry.toc_entry.start_offset) + additional_offset;
             (ao, no)
         } else {
@@ -620,10 +623,7 @@ pub fn rebuild_gut_archive(
 
         log_printf(
             LogType::Info,
-            &format!(
-                "rebuild_GUTArchive: Block size: {}",
-                entry.block_size
-            ),
+            &format!("rebuild_GUTArchive: Block size: {}", entry.block_size),
         );
 
         // get data buffer — either from file or from .dat directory rebuild
@@ -774,17 +774,11 @@ pub fn rebuild_gut_archive(
         );
         log_printf(
             LogType::Info,
-            &format!(
-                "  Start Offset: {:08x}",
-                entry.toc_entry.start_offset
-            ),
+            &format!("  Start Offset: {:08x}", entry.toc_entry.start_offset),
         );
         log_printf(
             LogType::Info,
-            &format!(
-                "  Compressed Size: {:08x}",
-                entry.toc_entry.compressed_size
-            ),
+            &format!("  Compressed Size: {:08x}", entry.toc_entry.compressed_size),
         );
         log_printf(
             LogType::Info,
@@ -795,10 +789,7 @@ pub fn rebuild_gut_archive(
         );
         log_printf(
             LogType::Info,
-            &format!(
-                "  End Offset: {:08x}",
-                entry.toc_entry.end_offset
-            ),
+            &format!("  End Offset: {:08x}", entry.toc_entry.end_offset),
         );
     }
 
@@ -841,7 +832,6 @@ pub fn rebuild_gut_archive(
 
     Ok(())
 }
-
 
 const SECTOR_SIZE: u64 = 0x800;
 const HDR_FNM: usize = 0;

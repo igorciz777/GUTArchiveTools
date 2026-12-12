@@ -20,11 +20,9 @@ fn set_method_name(method: u8, level: u8) -> bool {
 pub fn do_decompress(fi: &mut (impl Read + Seek), fo: &mut impl Write) -> Result<(), String> {
     let mut m = [0u8; 8];
     if xread(fi, &mut m, true).map_err(|e| e.to_string())? != 8 || m != *UCL_MAGIC {
-        return Err(
-            "header error - this file is not compressed by uclpack\n\
+        return Err("header error - this file is not compressed by uclpack\n\
              check compatibility mode"
-                .into(),
-        );
+            .into());
     }
 
     let _flags = xread32be(fi).map_err(|e| e.to_string())?;
@@ -40,10 +38,7 @@ pub fn do_decompress(fi: &mut (impl Read + Seek), fo: &mut impl Write) -> Result
         ));
     }
     if !(32..=32 * 1024 * 1024).contains(&block_size) {
-        return Err(format!(
-            "header error - invalid block size {}",
-            block_size
-        ));
+        return Err(format!("header error - invalid block size {}", block_size));
     }
 
     let _checksum = unsafe { ucl_adler32(0, ptr::null(), 0) };
@@ -193,8 +188,7 @@ pub fn do_compress(
         if r == UCL_E_OUT_OF_MEMORY {
             return Err("out of memory in compress".into());
         }
-        if r != UCL_E_OK
-            || out_len > in_len as ucl_uint + get_overhead(method, in_len as ucl_uint)
+        if r != UCL_E_OK || out_len > in_len as ucl_uint + get_overhead(method, in_len as ucl_uint)
         {
             return Err(format!("internal error - compression failed: {}", r));
         }
